@@ -188,7 +188,7 @@ export function createScene(canvas, { still }) {
     renderer.setSize(w, h, false);
     shared.res.value.set(w * dpr, h * dpr);
     shared.dpr.value = dpr;
-    Object.assign(view, { w, h, tall: h > w * 1.1 }, shift);
+    Object.assign(view, { w, h }, shift);
     camera.aspect = w / h;
     const t = Math.tan(camera.fov * Math.PI / 360), fill = view.fill ?? 0.9;
     // The whole cable fits the free part of the page, whichever way it lies.
@@ -196,10 +196,13 @@ export function createScene(canvas, { still }) {
     camera.position.set(0, 0, view.distance);
     camera.setViewOffset(w, h, -view.shiftX, -view.shiftY, w, h);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();   // the labels are placed before the first drawing
     shared.focus.value = view.distance;
     pivot.rotation.z = view.tall ? Math.PI / 2 : 0;
     // Upright on a phone the cable is shorter, so it is drawn a little thicker, and dimmer where fibres crowd.
-    const girth = view.tall ? 1.6 : 1, unit = (view.tall ? h : w) * fill / (2 * HALF) * girth;
+    // Its outer ring stays clear of the texts on the left.
+    const plain = (view.tall ? h : w) * fill / (2 * HALF);
+    const girth = view.tall ? Math.min(1.6, w * 0.17 / (radiusOf(1) * plain)) : view.girth ?? 1, unit = plain * girth;
     turn.scale.set(1, girth, girth);
     shared.gain.value = Math.min(1.1, 0.12 + unit / 115);
   }

@@ -22,6 +22,7 @@ function show(el, value, unit, digits) {
 function report() {
   const s = summary(samples), last = samples.at(-1), word = navigator.onLine ? status(samples) : 'down';
   $('now').textContent = last && last.ms !== null ? num(last.ms) : '–';
+  $('now').parentElement.toggleAttribute('data-long', last?.ms >= 999.5);
   show($('median'), s.median, 'ms'); show($('jitter'), s.jitter, 'ms'); show($('p95'), s.p95, 'ms');
   show($('lost'), s.count ? s.lost / s.count * 100 : null, '%', s.lost ? 1 : 0);
   $('word').dataset.level = word;
@@ -113,18 +114,23 @@ function liveMarks(now) {
   const tall = scene3.view.tall, rings = [], full = scene3.radiusOf(1), half = scene3.radiusOf(0.5);
   let n = 0;
   rings.push({ u: 1, radius: full, color: 0xa3adba, alpha: 0.42 }, { u: 1, radius: half, color: 0xa3adba, alpha: 0.24 });
-  [[1, full], [0.5, half]].slice(0, tall ? 1 : 2).forEach(([k, r]) => {
-    const p = scene3.project(1, tall ? -r : r);
-    mark(n++, '', `${num(scale * k, 0)} ms`, p.x, p.y - (tall ? 8 : 4), tall ? -1 : -0.5, -1);
-  });
+  if (tall) {
+    // Both names sit on the top ring, and move apart when the ring is smaller than they are.
+    const left = scene3.project(1, full), right = scene3.project(1, -full), mid = (left.x + right.x) / 2, y = Math.min(left.y, right.y) - 8;
+    const wide = i => pool[i]?.size?.w ?? 60;
+    mark(n++, '', `${num(scale, 0)} ms`, Math.max(right.x, mid + 5 + wide(0)), y, -1, -1);
+    mark(n++, '', t('now'), Math.min(left.x, mid - 5 - wide(1)), y, 0, -1);
+  } else for (const [k, r] of [[1, full], [0.5, half]]) {
+    const p = scene3.project(1, r);
+    mark(n++, '', `${num(scale * k, 0)} ms`, p.x, p.y - 4, -0.5, -1);
+  }
   for (const ago of [0, 30e3, 60e3, 90e3]) {
     const u = 1 - ago / WINDOW;
     if (u < 0.04) break;
     if (ago) rings.push({ u, radius: full, color: 0xa3adba, alpha: 0.13 });
-    const p = scene3.project(u, tall ? full : -full), text = ago ? t('ago', { n: ago / 1000 }) : t('now');
+    const p = scene3.project(u, tall ? full : -full), text = ago ? t(tall ? 'agoShort' : 'ago', { n: ago / 1000 }) : t('now');
     if (!tall) mark(n++, '', text, p.x, p.y + 6, -0.5, 0);
     else if (ago) mark(n++, '', text, p.x - 6, p.y, -1, -0.5);
-    else mark(n++, '', text, p.x, p.y - 8, 0, -1);
   }
   const hit = pointer && nearest(now);
   if (hit) {
@@ -174,17 +180,24 @@ function routeMarks() {
 
 /* Drawing */
 
+const upright = matchMedia('(max-width: 960px), (max-aspect-ratio: 10/11)');   // the same as in style.css
+
 let before = performance.now(), clock = 0, morph = 0;
 function layout() {
-  const w = innerWidth, h = Math.max(document.body.clientHeight, 1), tall = h > w * 1.1 || w <= 860 && h > w * 0.9;
+  const w = innerWidth, h = Math.max(document.body.clientHeight, 1), tall = upright.matches;
   // Upright, the cable takes the room that the texts leave free.
   const box = q => document.querySelector(`#${view} ${q}`).getBoundingClientRect(), up = document.body.getBoundingClientRect().top;
   const from = (view === 'live' ? document.querySelector('header').getBoundingClientRect().bottom + 44 : box('.lead').bottom + 34) - up;
-  const to = box('.foot').top - up - (view === 'live' ? 26 : 30);
+  const to = box(tall && view === 'route' ? '.note' : '.foot').top - up - (view === 'live' ? 26 : 30);
+  // Lying down, the cable stays between the texts above and the names or numbers below.
+  const labels = Math.round(Math.min(h * 0.745, box('.foot').top - up - 64)), floor = view === 'live' ? box('.foot').top - up - 30 : labels - 12;
+  // On a low screen the route first moves up, then gets thinner.
+  const need = view === 'live' ? w * 0.147 : w * 0.102, middle = (box('.lead').bottom - up + labels) / 2;
+  const low = view === 'live' ? h * 0.055 : Math.min(h * 0.06, Math.max(middle, floor - need) - h / 2);
   const shift = tall
     ? { shiftX: w * 0.24, shiftY: (from + to - h) / 2, fill: (to - from) / h }
-    : { shiftX: view === 'live' ? w * 0.005 : 0, shiftY: view === 'live' ? h * 0.055 : h * 0.06, fill: view === 'live' ? 0.8 : 0.84 };
-  scene3?.resize({ ...shift, labels: Math.round(h * 0.745) });
+    : { shiftX: view === 'live' ? w * 0.005 : 0, shiftY: low, girth: Math.min(1, (floor - h / 2 - low) / need), fill: view === 'live' ? 0.8 : 0.84 };
+  scene3?.resize({ ...shift, tall, labels });
   dirty = true;
 }
 function frame(time) {
@@ -219,8 +232,12 @@ function flat() {
   $('scene').replaceWith(c);
   $('tab-route').hidden = true;
   $('marks').innerHTML = `<p class="flat">${t('noGl')}</p>`;
+  document.body.classList.add('no3d');
   setInterval(() => {
-    const w = c.width = c.clientWidth, h = c.height = c.clientHeight, top = h * 0.42, tall = h * 0.26, now = Date.now();
+    const w = c.width = c.clientWidth, h = c.height = c.clientHeight, up = document.body.getBoundingClientRect().top, now = Date.now();
+    // The line takes the room between the texts above and below.
+    const top = $('why').getBoundingClientRect().bottom - up + 24, tall = Math.max(40, document.querySelector('#live .foot').getBoundingClientRect().top - up - top - 60);
+    $('marks').firstChild.style.top = `${top + tall + 14}px`;
     g.strokeStyle = '#338ced'; g.lineWidth = 2; g.beginPath();
     let pen = false;
     for (const s of samples) {
