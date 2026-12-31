@@ -15,8 +15,6 @@ Aplikasi pemantau jaringan yang ringan untuk Windows, dibuat dengan Rust.
 
 [English](README.md) · **Bahasa Indonesia**
 
-<sub>Dulu bernama NetLens. <a href="#pindah-dari-netlens">Apa yang berubah?</a></sub>
-
 </div>
 
 ![Pingcardia menunjukkan paket hilang yang berawal di ISP](docs/overview.id.png)
@@ -86,12 +84,6 @@ Windows. Tidak perlu admin, dan file yang tadi kamu download boleh dihapus.
   ikut terhapus, kecuali kamu memilihnya.
 - **Lewat skrip:** `Pingcardia.exe --install` dan `Pingcardia.exe --uninstall --quiet`. Kalau berhasil, exit code-nya 0.
 
-### Pindah dari NetLens
-
-Pingcardia adalah nama baru NetLens, mulai versi 0.4.0. Tutup NetLens, lalu buka Pingcardia. Target, setelan, dan
-riwayatmu pindah sendiri. Kalau dulu NetLens kamu pasang, versi lamanya otomatis dicabut saat kamu memasang Pingcardia.
-Laporan yang sudah tersimpan tetap ada di `Documents\NetLens`.
-
 ### Tes kecepatan
 
 Klik **Tes kecepatan** di kiri bawah. Prosesnya sekitar 20 detik dan memakai kuota maksimal 300 MB, lebih sedikit kalau
@@ -138,7 +130,7 @@ Tampilannya memakai [egui](https://github.com/emilk/egui), dan riwayatnya disimp
 Pingcardia dan PingPlotter dijalankan bersamaan di PC Windows 11 yang sama, dengan ukuran jendela yang sama. Angkanya
 rata-rata dari dua kali tes, Desember 2026:
 
-| | Pingcardia 0.2.1 (waktu itu NetLens), **1 target** | PingPlotter Free 5.28.2, 1 target |
+| | Pingcardia 0.2.1, **1 target** | PingPlotter Free 5.28.2, 1 target |
 |---|---:|---:|
 | Ukuran aplikasi | **8,4 MB**, 1 file | 137 MB, 341 file |
 | Memori, jendela terbuka | **39 MB** | 196 MB |

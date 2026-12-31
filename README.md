@@ -15,8 +15,6 @@ A lightweight native network monitor for Windows, written in Rust.
 
 **English** · [Bahasa Indonesia](README.id.md)
 
-<sub>Formerly NetLens. <a href="#coming-from-netlens">What changes for you</a></sub>
-
 </div>
 
 ![Pingcardia showing packet loss that starts at the ISP](docs/overview.png)
@@ -78,12 +76,6 @@ apps, for your account only and without admin rights. You can delete the downloa
   choose to delete it too.
 - **From a script:** `Pingcardia.exe --install` and `Pingcardia.exe --uninstall --quiet`. The exit code is 0 on success.
 
-### Coming from NetLens
-
-Pingcardia is NetLens with a new name, starting with version 0.4.0. Close NetLens and open Pingcardia: your targets,
-settings, and history move over by themselves. If NetLens was installed, installing Pingcardia removes it. Reports you
-saved earlier stay in `Documents\NetLens`.
-
 ### Speed test
 
 Click **Speed test** in the connection card at the bottom left. It takes about 20 seconds and uses up to 300 MB of data,
@@ -130,7 +122,7 @@ The interface uses [egui](https://github.com/emilk/egui), and history is stored 
 
 Average of two runs, side by side on the same Windows 11 PC with windows of the same size, December 2026:
 
-| | Pingcardia 0.2.1 (then NetLens), **1 target** | PingPlotter Free 5.28.2, 1 target |
+| | Pingcardia 0.2.1, **1 target** | PingPlotter Free 5.28.2, 1 target |
 |---|---:|---:|
 | Size on disk | **8.4 MB**, 1 file | 137 MB, 341 files |
 | Private memory, window open | **39 MB** | 196 MB |
