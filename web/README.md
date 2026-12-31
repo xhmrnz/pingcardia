@@ -1,6 +1,6 @@
 # Pingcardia for the web
 
-Live at **https://xhmrnz.me/pingcardia/**. See how your connection behaves, drawn as a cable of fibres. A quick check in
+Live at **https://projects.xhmrnz.me/pingcardia/**. See how your connection behaves, drawn as a cable of fibres. A quick check in
 the browser and a demo of [Pingcardia for Windows](https://github.com/xhmrnz/pingcardia), which also shows where on the
 route a problem starts.
 
@@ -19,7 +19,8 @@ python -m http.server 8792 --bind 127.0.0.1
 npm test
 ```
 
-Every push to `main` that touches this folder tests and publishes it (`.github/workflows/pages.yml`).
+Every push to `main` that touches this folder tests it and copies it to the `pingcardia` folder of
+[xhmrnz/projects](https://github.com/xhmrnz/projects) (`.github/workflows/pages.yml`).
 
 `vendor/three.js` holds only the used parts of three.js 0.188.0, bundled with esbuild. A new `THREE.` name in
 `js/scene.js` has to be added to that bundle first.

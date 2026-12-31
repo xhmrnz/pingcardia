@@ -25,7 +25,7 @@ Most ping tools give you numbers and leave the diagnosis to you. Pingcardia meas
 target, once per second, and turns the result into an answer: **is there a problem, where is it, when did it happen,
 and what can you do about it.**
 
-**[Try the web version](https://xhmrnz.me/pingcardia/)** to see your connection's delay right in the browser, nothing to
+**[Try the web version](https://projects.xhmrnz.me/pingcardia/)** to see your connection's delay right in the browser, nothing to
 download. Finding the router at fault needs the Windows app.
 
 ## Highlights

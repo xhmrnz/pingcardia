@@ -24,7 +24,7 @@ Aplikasi pemantau jaringan yang ringan untuk Windows, dibuat dengan Rust.
 Aplikasi ping biasanya cuma menampilkan angka, sisanya kamu tebak sendiri. Pingcardia mengecek setiap titik yang dilewati
 koneksimu, tiap detik, lalu langsung memberi tahu: **ada masalah atau tidak, di mana, sejak kapan, dan harus apa.**
 
-**[Coba versi web-nya](https://xhmrnz.me/pingcardia/)** untuk melihat latensi koneksimu langsung di browser, tanpa unduh
+**[Coba versi web-nya](https://projects.xhmrnz.me/pingcardia/)** untuk melihat latensi koneksimu langsung di browser, tanpa unduh
 apa pun. Untuk mencari router yang bermasalah, tetap perlu aplikasi Windows-nya.
 
 ## Kelebihan
